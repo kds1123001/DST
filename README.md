@@ -48,6 +48,8 @@ pytest tests/
 - **Corruption model mutates one field per event** (a log entry's value, or a message's term/vote), not arbitrary bit flips across the whole payload. This was a deliberate scope decision to keep corruption events legible in logs, not a claim that it covers every possible corruption pattern.
 - **Network partitions are simple pairwise link cuts**, not asymmetric (one-directional) partitions, which are a real and nastier failure mode in production.
 
-## Suggested next issues
+## created by 
 
-See `ISSUES.md` for a drafted set of GitHub issues covering the gaps above plus the linearizability checker.
+lol I created it lololol
+
+also no flippin llm was used lowk
