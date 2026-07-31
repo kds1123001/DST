@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+trace.log
+.pytest_cache/
