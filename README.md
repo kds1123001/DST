@@ -81,15 +81,6 @@ The simulation continuously checks four core Raft safety properties across every
 * **Log Compaction:** Snapshotting (`InstallSnapshot`) and dynamic cluster membership changes are out of scope.
 * **Liveness:** The checker enforces safety invariants; bounded-time election convergence under adversarial fault schedules is not asserted.
 
-## Limitations
-
-- **Only two of Raft's safety properties are checked:** one leader per term, and no two nodes applying different commands at the same index. Leader append-only, log matching, and leader completeness are not checked. Liveness isn't checked either.
-- **No snapshots or log compaction.** Logs grow for the whole run. That's fine at the durations I use, and a problem for very long runs.
-- **A node can stay crashed after disk corruption.** The self-repair only happens if a leader's consistency check goes over the corrupted index again. If that never happens, the node stays down. A real system would fetch a fresh copy of the state from a healthy peer, with something like InstallSnapshot. I haven't built that. See the open issues on GitHub.
-- **Corruption changes one field per event,** such as a log entry's value or a message's term or vote. It does not flip arbitrary bits. I kept it simple so the events are easy to read in the logs.
-- **Partitions are simple cuts of the link between two nodes.** There are no one-way partitions, which are harder and more common in production.
-- **Message corruption never reaches Raft,** because the checksum always catches it. A mode where a corrupted message passes the check would test more.
-
 ## References
 
 - Diego Ongaro and John Ousterhout, "In Search of an Understandable Consensus Algorithm" (the Raft paper).
