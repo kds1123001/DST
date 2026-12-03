@@ -1,5 +1,11 @@
 # dst-raft
 
+![Python](https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square&logo=python&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![Invariants](https://img.shields.io/badge/invariants-4%20checked-brightgreen?style=flat-square)
+![Deterministic](https://img.shields.io/badge/simulation-deterministic-orange?style=flat-square)
+![Dependencies](https://img.shields.io/badge/runtime%20deps-0-lightgrey?style=flat-square)
+
 A test harness for a Raft implementation, based on the idea behind FoundationDB's simulation testing. The whole cluster runs inside one single-threaded simulator. The network, the disks, the timers, and the randomness are all fake and all driven by one integer seed. If a run finds a bug, you can rerun the same seed and get the exact same sequence of events.
 
 ## What's in it
@@ -51,6 +57,28 @@ pytest
 ```
 
 `test_reproducibility.py` checks that the same seed gives the same run, that different seeds give different runs, and that 24 seeds across clusters of 3, 5, and 7 nodes finish with no invariant violations. Twenty-four seeds is a small sweep.
+
+## Invariants Checked (`checker/invariants.py`)
+
+The simulation continuously checks four core Raft safety properties across every term transition, leader election, and state machine application—halting immediately with a reproducible seed and trace on any violation:
+
+1. **Election Safety (Raft §5.2):** At most one leader can be elected in a given term (`Checker.record_leader`).
+2. **State Machine Safety (Raft §5.3):** If a server has applied a log entry at a given index to its state machine, no other server may ever apply a different `(term, command)` pair for that log index (`Checker.record_apply`).
+3. **Leader Completeness (Raft §5.4.3):** Every newly elected leader is verified against all previously committed log indices (`applied_by_index`) to guarantee it holds every committed entry in its local log before serving traffic (`Checker.check_leader_completeness`).
+4. **Log Matching Property (Raft §5.3):** Across all pairs of nodes, if two logs contain an entry with the same index and term, all preceding entries from index `1` through that index are verified to be identical (`Checker.check_log_matching`).
+
+## Disk Corruption & Election Integrity
+
+`VirtualDisk` stores per-entry SHA-1 checksums (`_entry_checksum(term, cmd)`) and supports random silent bit-flip corruption via `ChaosScheduler`.
+
+* **Pre-Election Full-Log Verification (`RaftNode._start_election`):** Before incrementing its term or requesting votes, a candidate scans and verifies the checksum of every entry in its on-disk log (`0..len(log)-1`) rather than checking only the tail entry (`last_term()`). If an earlier committed entry was silently corrupted on disk, the candidate triggers `_fail_safe` instead of winning an election with unreadable history.
+* **Follower Self-Healing & Fail-Safe:** Corrupted unapplied follower entries are detected during `AppendEntries` consistency checks, truncated, and overwritten by the leader. Corrupted entries encountered during replication or commit application trigger `_fail_safe` so a restarted node can recover cleanly from a healthy quorum.
+
+## Current Limitations & Scope
+
+* **Network Model:** Partitions in `Network` are symmetric (`(a, b)` blocks both directions); asymmetric one-way partitions and clock skew are not yet modeled.
+* **Log Compaction:** Snapshotting (`InstallSnapshot`) and dynamic cluster membership changes are out of scope.
+* **Liveness:** The checker enforces safety invariants; bounded-time election convergence under adversarial fault schedules is not asserted.
 
 ## Limitations
 
