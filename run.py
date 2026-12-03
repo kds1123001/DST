@@ -37,6 +37,7 @@ def main():
     network = Network(sim)
     checker = Checker()
     nodes, disks = build_cluster(sim, network, checker, args.nodes)
+    checker.attach_cluster(nodes, disks)
     ChaosScheduler(sim, network, nodes, disks, enabled=not args.no_chaos)
     client = ClientWorkload(sim, nodes)
 

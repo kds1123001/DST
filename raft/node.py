@@ -40,11 +40,11 @@ class RaftNode:
             return
         if self.role == "leader":
             return
-        self._start_election()
-
     def _start_election(self):
         try:
             last_term = self.disk.last_term()
+            for i in range(len(self.disk.log)):
+                self.disk.read(i)
         except DiskCorruptionDetected:
             self._fail_safe("start_election:last_term")
             return
