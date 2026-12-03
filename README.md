@@ -5,7 +5,7 @@
 ![Invariants](https://img.shields.io/badge/invariants-4%20checked-brightgreen?style=flat-square)
 ![Deterministic](https://img.shields.io/badge/simulation-deterministic-orange?style=flat-square)
 ![Dependencies](https://img.shields.io/badge/runtime%20deps-0-lightgrey?style=flat-square)
-![CI](https://github.com/kds1123001/DST/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/kds1123001/DST/ci.yml/badge.svg)
 
 A test harness for a Raft implementation, based on the idea behind FoundationDB's simulation testing. The whole cluster runs inside one single-threaded simulator. The network, the disks, the timers, and the randomness are all fake and all driven by one integer seed. If a run finds a bug, you can rerun the same seed and get the exact same sequence of events.
 
